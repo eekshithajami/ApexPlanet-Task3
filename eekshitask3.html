@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tech Quiz Hub</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    text-align:center;
+}
+
+header{
+    background:#0077cc;
+    color:white;
+    padding:20px;
+}
+
+.quiz-container,
+.api-container{
+    background:white;
+    width:80%;
+    margin:20px auto;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+button{
+    padding:10px 20px;
+    margin:10px;
+    border:none;
+    background:#0077cc;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#005fa3;
+}
+
+.option{
+    display:block;
+    width:250px;
+    margin:10px auto;
+}
+
+#question{
+    margin:20px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+#score{
+    margin-top:15px;
+    font-size:20px;
+}
+
+#joke{
+    margin-top:15px;
+    font-size:18px;
+}
+
+@media(max-width:768px){
+
+.quiz-container,
+.api-container{
+    width:95%;
+}
+
+button{
+    width:100%;
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>Tech Quiz Hub</h1>
+<p>Responsive Website with JavaScript Quiz and API Integration</p>
+</header>
+
+<section class="quiz-container">
+
+<h2>JavaScript Quiz</h2>
+
+<p id="question"></p>
+
+<div id="options"></div>
+
+<button onclick="nextQuestion()">Next Question</button>
+
+<h3 id="score"></h3>
+
+</section>
+
+<section class="api-container">
+
+<h2>Random Joke Generator</h2>
+
+<button onclick="getJoke()">Get Joke</button>
+
+<p id="joke"></p>
+
+</section>
+
+<script>
+
+const quizData=[
+
+{
+question:"Which language is used for web styling?",
+options:["HTML","CSS","Python","Java"],
+answer:"CSS"
+},
+
+{
+question:"Which keyword is used to declare a variable in JavaScript?",
+options:["int","var","float","string"],
+answer:"var"
+},
+
+{
+question:"Which company developed JavaScript?",
+options:["Microsoft","Google","Netscape","Apple"],
+answer:"Netscape"
+}
+
+];
+
+let currentQuestion=0;
+let score=0;
+
+loadQuestion();
+
+function loadQuestion(){
+
+document.getElementById("score").innerHTML="";
+
+document.getElementById("question").innerHTML=
+quizData[currentQuestion].question;
+
+let optionsDiv=document.getElementById("options");
+
+optionsDiv.innerHTML="";
+
+quizData[currentQuestion].options.forEach(option=>{
+
+let btn=document.createElement("button");
+
+btn.innerHTML=option;
+
+btn.className="option";
+
+btn.onclick=function(){
+
+checkAnswer(option);
+
+};
+
+optionsDiv.appendChild(btn);
+
+});
+
+}
+
+function checkAnswer(selected){
+
+let buttons=document.querySelectorAll(".option");
+
+buttons.forEach(btn=>{
+
+btn.disabled=true;
+
+if(btn.innerHTML===quizData[currentQuestion].answer){
+
+btn.style.backgroundColor="green";
+
+}
+
+if(btn.innerHTML===selected && selected!==quizData[currentQuestion].answer){
+
+btn.style.backgroundColor="red";
+
+}
+
+});
+
+if(selected===quizData[currentQuestion].answer){
+
+score++;
+
+document.getElementById("score").innerHTML=
+"<span style='color:green;'>✔ Correct Answer!</span>";
+
+}
+else{
+
+document.getElementById("score").innerHTML=
+"<span style='color:red;'>✘ Wrong Answer!</span><br><br>Correct Answer: <b>"+quizData[currentQuestion].answer+"</b>";
+
+}
+
+}
+
+function nextQuestion(){
+
+currentQuestion++;
+
+if(currentQuestion<quizData.length){
+
+loadQuestion();
+
+}
+else{
+
+document.getElementById("question").innerHTML="🎉 Quiz Completed!";
+
+document.getElementById("options").innerHTML="";
+
+document.getElementById("score").innerHTML=
+"<h2>Your Score : "+score+" / "+quizData.length+"</h2>";
+
+}
+
+}
+
+async function getJoke(){
+
+let response=await fetch("https://official-joke-api.appspot.com/random_joke");
+
+let data=await response.json();
+
+document.getElementById("joke").innerHTML=
+"<b>"+data.setup+"</b><br><br>"+data.punchline;
+
+}
+
+</script>
+
+</body>
+</html>
